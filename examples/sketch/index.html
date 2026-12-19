@@ -1,0 +1,36 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="/sdk.css">
+<style>
+  body { display: flex; flex-direction: column; background: #fff; color: #1e1e1e; }
+  #tools { position: absolute; left: 10px; top: 10px; z-index: 2; display: flex; gap: 5px; align-items: center; padding: 6px 8px; background: #fff; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,.18); }
+  .sw { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #ccc; padding: 0; } .sw.on { box-shadow: 0 0 0 2px #6965db; }
+  #tools button.t { background: #f1f0ff; color: #333; border: 0; padding: 3px 9px; font-size: 11px; } #tools button.on2 { background: #6965db; color: #fff; }
+  input[type=range] { width: 60px; padding: 0; accent-color: #6965db; background: none; border: 0; }
+  #wrap { flex: 1; position: relative; min-height: 0; } canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
+</style></head>
+<body>
+<div id="tools"><span id="sws" style="display:flex;gap:6px"></span><input id="size" type="range" min="1" max="24" value="3"><button class="t" id="eraser">Eraser</button><button class="t" id="clear">Clear</button></div>
+<div id="wrap"><canvas id="c"></canvas></div>
+<script src="/sdk.js"></script>
+<script>
+  const c = document.getElementById('c'), ctx = c.getContext('2d'), wrap = document.getElementById('wrap');
+  const colors = ['#1e1e1e', '#e03131', '#2f9e44', '#1971c2', '#f08c00', '#6965db']; let color = colors[0], erase = false, saved = null;
+  colors.forEach((col, i) => { const b = document.createElement('button'); b.className = 'sw' + (i ? '' : ' on'); b.style.background = col;
+    b.onclick = () => { color = col; erase = false; document.getElementById('eraser').classList.remove('on2'); document.querySelectorAll('.sw').forEach((x) => x.classList.toggle('on', x === b)); }; document.getElementById('sws').appendChild(b); });
+  document.getElementById('eraser').onclick = (e) => { erase = !erase; e.target.classList.toggle('on2', erase); };
+  function fit() {
+    const r = wrap.getBoundingClientRect(), dpr = devicePixelRatio || 1; c.width = r.width * dpr; c.height = r.height * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.lineCap = ctx.lineJoin = 'round';
+    if (saved) { const im = new Image(); im.onload = () => ctx.drawImage(im, 0, 0, r.width, r.height); im.src = saved; }
+  }
+  new ResizeObserver(fit).observe(wrap);
+  let last = null; const pt = (e) => { const r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  c.onpointerdown = (e) => { c.setPointerCapture(e.pointerId); last = pt(e); draw(last); };
+  c.onpointermove = (e) => { if (last) draw(pt(e)); };
+  c.onpointerup = () => { if (!last) return; last = null; saved = c.toDataURL(); plane.save({ img: saved }); };
+  function draw(p) { ctx.globalCompositeOperation = erase ? 'destination-out' : 'source-over'; ctx.strokeStyle = color; ctx.lineWidth = (+document.getElementById('size').value) * (erase ? 4 : 1);
+    ctx.beginPath(); ctx.moveTo(...last); ctx.lineTo(p[0] + .01, p[1]); ctx.stroke(); last = p; }
+  document.getElementById('clear').onclick = () => { saved = null; ctx.clearRect(0, 0, c.width, c.height); plane.save({ img: null }); };
+  plane.load({ img: null }).then((d) => { saved = d.img; fit(); });
+</script>
+</body></html>

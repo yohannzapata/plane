@@ -1,0 +1,34 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="/sdk.css">
+<style>
+  body { overflow: hidden; position: relative; }
+  #pic { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  #bar { position: absolute; right: 8px; top: 8px; display: flex; gap: 6px; opacity: 0; transition: opacity .15s; }
+  body:hover #bar { opacity: 1; } #bar button { background: rgba(0,0,0,.55); backdrop-filter: blur(6px); font-size: 11px; padding: 4px 9px; }
+</style></head>
+<body>
+<canvas id="pic"></canvas>
+<div id="bar"><button id="url">Link</button><button id="up">Upload</button><button id="rm">Reset</button></div>
+<input id="file" type="file" accept="image/*" hidden>
+<script src="/sdk.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id);
+  let el = $('pic'), src = null;
+  function art() { // default: a procedural lily-pond so the widget never looks empty
+    const c = document.createElement('canvas'); c.id = 'pic'; c.width = 320; c.height = 300; const g = c.getContext('2d');
+    const bg = g.createLinearGradient(0, 0, 0, 300); bg.addColorStop(0, '#1b5f6b'); bg.addColorStop(1, '#0d3340'); g.fillStyle = bg; g.fillRect(0, 0, 320, 300);
+    let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 26; i++) { const x = rnd() * 320, y = rnd() * 300, r = 14 + rnd() * 22; g.fillStyle = `hsl(${105 + rnd() * 30} 55% ${28 + rnd() * 14}%)`;
+      g.beginPath(); g.moveTo(x, y); g.arc(x, y, r, 0.35, Math.PI * 2 - 0.1); g.closePath(); g.fill(); }
+    for (let i = 0; i < 5; i++) { const x = 40 + rnd() * 240, y = 40 + rnd() * 220; g.fillStyle = i % 2 ? '#ff7a45' : '#ffd9c2'; g.beginPath(); g.ellipse(x, y, 16, 6, rnd() * 3, 0, 7); g.fill(); }
+    return c;
+  }
+  function show() { const n = src ? Object.assign(new Image(), { id: 'pic', src }) : art(); el.replaceWith(n); el = n; }
+  const commit = (v) => { src = v; show(); plane.save({ src }); };
+  $('url').onclick = () => { const v = prompt('Image URL'); if (v) commit(v.trim()); };
+  $('up').onclick = () => $('file').click();
+  $('file').onchange = (e) => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => commit(r.result); r.readAsDataURL(f); };
+  $('rm').onclick = () => commit(null);
+  plane.load({ src: null }).then((d) => { src = d.src; show(); });
+</script>
+</body></html>

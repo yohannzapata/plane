@@ -1,0 +1,44 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="/sdk.css">
+<style>
+  body { display: flex; flex-direction: column; padding: 0 12px 12px; gap: 8px; overflow: hidden; }
+  #tabs { display: flex; gap: 4px; } #tabs button { padding: 3px 10px; font-size: 11px; border-radius: 999px; background: transparent; border: 1px solid transparent; color: var(--muted); }
+  #tabs button.on { background: var(--fill2); color: var(--text); }
+  #list { flex: 1; overflow: auto; display: flex; flex-direction: column; gap: 10px; }
+  .day { font-size: 10px; letter-spacing: .1em; color: var(--muted); text-transform: uppercase; margin: 2px 0 4px; }
+  .ev { display: flex; gap: 9px; align-items: stretch; padding: 5px 4px; border-radius: 8px; } .ev:hover { background: var(--fill); }
+  .ev i { width: 3px; border-radius: 2px; flex: none; } .ev .t { flex: 1; min-width: 0; } .ev .t b { font-weight: 500; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ev .t span { color: var(--muted); font-size: 11px; }
+  .ev button { opacity: 0; border: 0; background: none; color: var(--muted); padding: 0 4px; } .ev:hover button { opacity: 1; }
+  form { display: flex; gap: 5px; flex-wrap: wrap; } form input { padding: 5px 8px; min-width: 0; } #ti { flex: 1 1 100%; }
+  form input[type=date], form input[type=time] { flex: 1; } form button { padding: 5px 12px; }
+</style></head>
+<body>
+<div id="tabs"><button data-n="1">1 day</button><button data-n="3">3 days</button><button data-n="7" class="on">7 days</button><button data-n="30">30 days</button></div>
+<div id="list"></div>
+<form id="f"><input id="ti" placeholder="New event…" required><input id="da" type="date" required><input id="tm" type="time"><button class="accent">Add</button></form>
+<script src="/sdk.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id), C = ['#f59a38', '#59c9a5', '#5fa8e8', '#d77fc8', '#e5645a', '#9b8cf0'];
+  const iso = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+  const day = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return iso(d); };
+  let st = { n: 7, ev: [{ d: day(0), t: '09:00', n: 'Team stand-up', c: C[0] }, { d: day(0), t: '13:30', n: 'Lunch with Sam', c: C[1] }, { d: day(1), t: '10:00', n: 'Design review', c: C[2] }, { d: day(3), t: '', n: 'Pay rent', c: C[4] }, { d: day(5), t: '18:00', n: 'Dinner reservation', c: C[3] }] };
+  const label = (d) => d === day(0) ? 'Today' : d === day(1) ? 'Tomorrow' : new Date(d + 'T00:00').toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' });
+  function draw() {
+    document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', +b.dataset.n === st.n));
+    const end = day(st.n), list = st.ev.filter((e) => e.d >= day(0) && e.d < end).sort((a, b) => (a.d + a.t).localeCompare(b.d + b.t)), L = $('list'); L.innerHTML = '';
+    if (!list.length) L.innerHTML = '<div class="day">Nothing scheduled</div>';
+    let cur = '';
+    for (const e of list) {
+      if (e.d !== cur) { cur = e.d; const h = document.createElement('div'); h.className = 'day'; h.textContent = label(e.d); L.appendChild(h); }
+      const r = document.createElement('div'); r.className = 'ev'; r.innerHTML = `<i style="background:${e.c}"></i><div class="t"><b></b><span></span></div><button title="Delete">✕</button>`;
+      r.querySelector('b').textContent = e.n; r.querySelector('span').textContent = e.t || 'All day';
+      r.querySelector('button').onclick = () => { st.ev.splice(st.ev.indexOf(e), 1); commit(); }; L.appendChild(r);
+    }
+  }
+  const commit = () => { plane.save(st); draw(); };
+  document.querySelectorAll('#tabs button').forEach((b) => b.onclick = () => { st.n = +b.dataset.n; commit(); });
+  $('da').value = day(0);
+  $('f').onsubmit = (e) => { e.preventDefault(); st.ev.push({ d: $('da').value, t: $('tm').value, n: $('ti').value.trim(), c: C[st.ev.length % C.length] }); $('ti').value = ''; commit(); };
+  plane.load(st).then((d) => { st = d; draw(); });
+</script>
+</body></html>

@@ -1,0 +1,43 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="/sdk.css">
+<style>
+  body { display: flex; gap: 14px; padding: 4px 16px 14px; overflow: hidden; }
+  #left { width: 44%; min-width: 150px; display: flex; flex-direction: column; gap: 6px; overflow: auto; }
+  .lbl { font-size: 10px; letter-spacing: .12em; color: var(--muted); text-transform: uppercase; }
+  .r { display: flex; align-items: center; gap: 6px; } .r input[type=text] { flex: 1; min-width: 0; padding: 5px 8px; } .r input[type=number] { width: 62px; padding: 5px 6px; }
+  .r input[type=color] { width: 24px; height: 24px; padding: 0; border: 0; background: none; border-radius: 50%; cursor: pointer; } .r button { padding: 0 6px; border: 0; background: none; color: var(--muted); }
+  #add { align-self: flex-start; font-size: 12px; padding: 4px 10px; }
+  #right { flex: 1; min-width: 0; display: flex; align-items: center; gap: 14px; } #don { flex: 1; min-width: 0; max-height: 100%; aspect-ratio: 1; }
+  #leg { display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: var(--muted); max-height: 100%; overflow: auto; } #leg div { display: flex; gap: 6px; align-items: center; white-space: nowrap; } #leg i { width: 8px; height: 8px; border-radius: 2px; flex: none; }
+</style></head>
+<body>
+<div id="left"><div class="lbl">Data</div><div id="rows" style="display:flex;flex-direction:column;gap:6px"></div><button id="add">+ Add</button></div>
+<div id="right"><svg id="don" viewBox="-60 -60 120 120"></svg><div id="leg"></div></div>
+<script src="/sdk.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id), P = ['#9b8cf0', '#f59a38', '#5fa8e8', '#e8c547', '#e5645a', '#59c9a5', '#d77fc8'];
+  let rows = [{ n: 'Task 1', v: 10, c: P[0] }, { n: 'Task 2', v: 9, c: P[1] }, { n: 'Task 3', v: 5, c: P[2] }];
+  const commit = () => { plane.save(rows); draw(); };
+  function draw() {
+    $('rows').innerHTML = '';
+    rows.forEach((r, i) => {
+      const d = document.createElement('div'); d.className = 'r';
+      d.innerHTML = '<input type="color"><input type="text"><input type="number" min="0"><button>✕</button>';
+      const [c, n, v, x] = d.children; c.value = r.c; n.value = r.n; v.value = r.v;
+      c.oninput = () => { r.c = c.value; plane.save(rows); ring(); }; n.oninput = () => { r.n = n.value; plane.save(rows); ring(); };
+      v.oninput = () => { r.v = Math.max(0, +v.value || 0); plane.save(rows); ring(); }; x.onclick = () => { rows.splice(i, 1); commit(); };
+      $('rows').appendChild(d);
+    }); ring();
+  }
+  function ring() {
+    const tot = rows.reduce((a, r) => a + r.v, 0) || 1, R = 42, C = 2 * Math.PI * R; let off = 0, s = '';
+    s += `<circle r="${R}" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="20"/>`;
+    for (const r of rows) { const len = r.v / tot * C; s += `<circle r="${R}" fill="none" stroke="${r.c}" stroke-width="20" stroke-dasharray="${len} ${C - len}" stroke-dashoffset="${-off}" transform="rotate(-90)"/>`; off += len; }
+    s += `<circle r="25" fill="rgba(20,24,20,.7)"/><text text-anchor="middle" dy="6" font-size="17" font-weight="600" fill="#fff">${tot}</text>`;
+    $('don').innerHTML = s;
+    $('leg').innerHTML = rows.map((r) => `<div><i style="background:${r.c}"></i>${r.n.replace(/</g, '&lt;')} · ${Math.round(r.v / tot * 100)}%</div>`).join('');
+  }
+  $('add').onclick = () => { rows.push({ n: 'Item ' + (rows.length + 1), v: 5, c: P[rows.length % P.length] }); commit(); };
+  plane.load(rows).then((d) => { rows = d; draw(); });
+</script>
+</body></html>

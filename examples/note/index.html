@@ -1,0 +1,43 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="/sdk.css">
+<style>
+  body { display: flex; flex-direction: column; }
+  #tb { display: flex; align-items: center; gap: 3px; padding: 5px 10px; flex: none; background: rgba(0,0,0,.22); border-block: 1px solid var(--line); font-size: 12px; }
+  #tb button, #tb select { background: transparent; border: 0; padding: 4px 7px; border-radius: 6px; min-width: 26px; color: rgba(233,236,233,.8); }
+  #tb button:hover, #tb select:hover { background: var(--fill2); }
+  #tb select { padding: 3px 4px; } #tb select option { background: #222; }
+  #tb i { width: 1px; height: 16px; background: var(--line); margin: 0 4px; }
+  #ed { flex: 1; overflow: auto; padding: 18px 28px; outline: none; font-family: "Libre Baskerville", Georgia, "Times New Roman", serif; font-size: 15px; line-height: 1.65; }
+  #ed h1 { font-size: 40px; letter-spacing: .06em; text-align: center; margin: 4px 0 10px; font-weight: 400; text-transform: uppercase; }
+  #ed h2 { font-size: 24px; font-weight: 400; } #ed blockquote { border-left: 3px solid var(--line); margin: 8px 0; padding-left: 14px; color: var(--muted); }
+  #ed:empty::before { content: 'Write anything…'; color: var(--muted); }
+</style></head>
+<body>
+<div id="tb">
+  <select id="font" title="Font"><option value="Georgia, serif">Serif</option><option value="Inter, system-ui, sans-serif">Sans</option><option value="ui-monospace, Consolas, monospace">Mono</option></select>
+  <i></i>
+  <button data-c="bold" title="Bold"><b>B</b></button><button data-c="italic" title="Italic"><em>I</em></button><button data-c="underline" title="Underline"><u>U</u></button><button data-c="strikeThrough" title="Strike"><s>S</s></button>
+  <i></i>
+  <button data-c="formatBlock" data-v="h1" title="Heading">H1</button><button data-c="formatBlock" data-v="h2" title="Subheading">H2</button><button data-c="formatBlock" data-v="p" title="Paragraph">¶</button><button data-c="formatBlock" data-v="blockquote" title="Quote">❝</button>
+  <i></i>
+  <button data-c="insertUnorderedList" title="Bullets">•≡</button><button data-c="insertOrderedList" title="Numbers">1.</button>
+  <i></i>
+  <button data-c="justifyLeft" title="Left">⇤</button><button data-c="justifyCenter" title="Center">↔</button><button data-c="justifyRight" title="Right">⇥</button>
+</div>
+<div id="ed" contenteditable spellcheck="false"></div>
+<script src="/sdk.js"></script>
+<script>
+  const ed = document.getElementById('ed');
+  document.querySelectorAll('#tb button').forEach((b) => {
+    b.onmousedown = (e) => e.preventDefault(); // keep the selection in the editor
+    b.onclick = () => { document.execCommand(b.dataset.c, false, b.dataset.v || null); ed.focus(); save(); };
+  });
+  document.getElementById('font').onchange = (e) => { ed.style.fontFamily = e.target.value; save(); };
+  const save = () => plane.save({ html: ed.innerHTML, font: ed.style.fontFamily });
+  ed.addEventListener('input', save);
+  plane.load(null).then((d) => {
+    ed.innerHTML = d ? d.html : '<h1>Day Board</h1><p style="text-align:center">Plan, track and reflect — everything for today on one canvas.</p>';
+    if (d && d.font) ed.style.fontFamily = d.font;
+  });
+</script>
+</body></html>

@@ -1,0 +1,41 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="/sdk.css">
+<style>
+  body { display: flex; flex-direction: column; padding: 12px; gap: 10px; }
+  form { display: flex; gap: 8px; } form input { flex: 1; }
+  ul { list-style: none; margin: 0; padding: 0; overflow: auto; flex: 1; }
+  li { display: flex; align-items: center; gap: 9px; padding: 7px 4px; border-bottom: 1px solid var(--line); }
+  li span { flex: 1; word-break: break-word; } li.done span { color: var(--muted); text-decoration: line-through; }
+  li button { opacity: 0; padding: 0 7px; border: 0; background: none; color: var(--muted); } li:hover button { opacity: 1; } li button:hover { color: var(--danger); }
+  input[type=checkbox] { accent-color: var(--accent); width: 16px; height: 16px; }
+  #meta { color: var(--muted); font-size: 11.5px; }
+</style></head>
+<body>
+<form id="f"><input id="in" placeholder="Add a task…" autocomplete="off"><button class="accent">Add</button></form>
+<ul id="list"></ul>
+<div id="meta"></div>
+<script src="/sdk.js"></script>
+<script>
+  let items = [];
+  const list = document.getElementById('list');
+  function render() {
+    list.innerHTML = '';
+    items.forEach((it, i) => {
+      const li = document.createElement('li'); li.className = it.done ? 'done' : '';
+      const cb = Object.assign(document.createElement('input'), { type: 'checkbox', checked: it.done });
+      cb.onchange = () => { it.done = cb.checked; commit(); };
+      const sp = document.createElement('span'); sp.textContent = it.text;
+      const x = document.createElement('button'); x.textContent = '✕'; x.onclick = () => { items.splice(i, 1); commit(); };
+      li.append(cb, sp, x); list.appendChild(li);
+    });
+    const left = items.filter((i) => !i.done).length;
+    document.getElementById('meta').textContent = items.length ? `${left} left · ${items.length - left} done` : 'Nothing yet.';
+  }
+  const commit = () => { plane.save(items); render(); };
+  document.getElementById('f').onsubmit = (e) => {
+    e.preventDefault(); const v = document.getElementById('in').value.trim();
+    if (v) { items.unshift({ text: v, done: false }); document.getElementById('in').value = ''; commit(); }
+  };
+  plane.load([]).then((d) => { items = d; render(); });
+</script>
+</body></html>
