@@ -1,0 +1,14 @@
+# your data: chats, memory, canvases, connected-app tokens
+data/
+# installed packages and build output
+node_modules/
+dist/
+# exported packages
+*.plane
+# secrets and local-only files
+.env
+.env.*
+*.key
+*.pem
+*.log
+.claude/settings.local.json
