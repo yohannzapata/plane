@@ -1,6 +1,6 @@
 {
   "name": "plane",
-  "version": "0.9.0",
+  "version": "1.0.0",
   "private": true,
   "description": "An infinite canvas you extend by talking to an AI: it builds widgets, apps and features right on the canvas",
   "author": "Yohann Joachim Zapata",
