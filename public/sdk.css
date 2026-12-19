@@ -1,0 +1,78 @@
+/* Plane's widget theme. Link with <link rel="stylesheet" href="/sdk.css">.
+   A widget is an object on the canvas, next to sticky notes, shapes and drawings, so it shares their look:
+   the canvas's fonts (Geist, Geist Mono, and Shantell Sans for a hand-drawn touch), its 12 colours, quiet paper surfaces,
+   10–12px corners. The host draws the card (12px corners, hairline, soft shadow): keep the page background transparent. */
+@font-face { font-family: "Geist Variable"; src: url(/fonts/geist.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Geist Mono Variable"; src: url(/fonts/geist-mono.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Shantell Sans"; src: url(/fonts/shantell-sans.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+
+:root {
+  --font: "Geist Variable", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, Consolas, monospace;
+  --font-draw: "Shantell Sans", "Comic Sans MS", cursive;   /* the canvas's hand-drawn font */
+
+  --text: #1d1d1d; --muted: rgb(29 29 29 / 0.56); --faint: rgb(29 29 29 / 0.38); --line: rgb(29 29 29 / 0.08);
+  --fill: rgb(29 29 29 / 0.04); --fill2: rgb(29 29 29 / 0.07); --card: #f5f5f6; --panel2: #f5f5f6; --paper: #ffffff;
+  --accent: #1d1d1d; --accent-d: #000; --accent-soft: rgb(29 29 29 / 0.06); --link: #4a68e6; --select: #3b82f6;
+  --danger: #dd3434; --ok: #0f9068; --warn: #e26a1b; --bg: transparent; --radius: 10px;
+
+  /* the canvas's 12 colours (ink), and the sticky-note papers that go with them */
+  --c-black: #1d1d1d; --c-grey: #9aa3ad; --c-light-violet: #e08af2; --c-violet: #a943c4; --c-blue: #4a68e6; --c-light-blue: #4fa3ef;
+  --c-yellow: #f0ad48; --c-orange: #e26a1b; --c-green: #0f9068; --c-light-green: #4fb062; --c-light-red: #f57a7a; --c-red: #dd3434;
+  --note-yellow: #fde89a; --note-orange: #fdb98f; --note-green: #93d8b0; --note-blue: #aabdfd; --note-violet: #ecc8fb; --note-red: #fab9b4; --note-grey: #d5dbe1;
+
+  color-scheme: light; font-family: var(--font);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: transparent; color: var(--text); font-size: 14px; line-height: 20px; letter-spacing: 0.005em; -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { margin: 0; font-weight: 500; letter-spacing: -0.015em; }
+small, .muted { color: var(--muted); }
+a { color: var(--link); text-decoration: none; } a:hover { text-decoration: underline; }
+code, kbd, .mono { font-family: var(--font-mono); font-size: .92em; }
+.draw { font-family: var(--font-draw); }
+
+/* buttons: soft rounded rectangles, like the canvas's own controls */
+button { font: inherit; font-size: 13px; font-weight: 500; color: inherit; background: var(--fill2); border: 0; border-radius: var(--radius); padding: 0 12px; height: 32px; cursor: pointer; transition: background-color .12s ease, transform 60ms ease; }
+button:hover { background: rgb(29 29 29 / 0.1); }
+button:active:not(:disabled) { transform: scale(.97); }
+button:disabled { opacity: .4; cursor: default; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--select); outline-offset: 1px; }
+button.accent, button.primary { background: var(--accent); color: #fff; }
+button.accent:hover, button.primary:hover { filter: brightness(.86); background: var(--accent); }
+button.ghost { background: transparent; color: var(--muted); } button.ghost:hover { background: var(--fill); color: var(--text); }
+button.danger { color: var(--danger); } button.danger:hover { background: rgb(221 52 52 / 0.1); }
+button.icon { width: 32px; padding: 0; display: inline-grid; place-items: center; }
+
+/* fields: a soft well with a hairline */
+input, textarea, select { font: inherit; font-size: 14px; color: var(--text); background: var(--fill); border: 0; border-radius: var(--radius); padding: 7px 11px; box-shadow: inset 0 0 0 0.5px rgb(29 29 29 / 0.1); transition: box-shadow .12s ease, background-color .12s ease; }
+input::placeholder, textarea::placeholder { color: var(--faint); }
+input:hover, textarea:hover, select:hover { box-shadow: inset 0 0 0 0.5px rgb(29 29 29 / 0.2); }
+input:focus, textarea:focus, select:focus { outline: none; background: var(--paper); box-shadow: inset 0 0 0 1px var(--select), 0 0 0 3px rgb(59 130 246 / .14); }
+input[type=checkbox], input[type=radio] { accent-color: var(--accent); box-shadow: none; padding: 0; }
+input[type=range] { accent-color: var(--select); box-shadow: none; background: transparent; padding: 0; }
+
+/* building blocks */
+.card { background: var(--card); border-radius: 12px; padding: 12px 14px; }
+.row { display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 7px 10px; border-radius: var(--radius); }
+.row:hover { background: rgb(29 29 29 / 0.035); }
+.label { font-size: 12.5px; line-height: 18px; color: var(--muted); }
+.pill { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 9px; border-radius: 999px; font-size: 12.5px; background: var(--fill2); }
+.big { font-size: 32px; line-height: 38px; font-weight: 500; letter-spacing: -0.025em; font-variant-numeric: tabular-nums; }
+.note { background: var(--note-yellow); color: #1d1d1d; border-radius: 6px; padding: 12px 14px; box-shadow: 0 1px 1.5px rgb(0 0 0 / .1), 0 10px 14px -12px rgb(0 0 0 / .4); }
+
+/* dark: the canvas's midnight skin */
+html[data-skin="midnight"] { color-scheme: dark; --text: #f2f2f2; --muted: rgb(242 242 242 / 0.6); --faint: rgb(242 242 242 / 0.38); --line: rgb(255 255 255 / 0.08);
+  --fill: rgb(255 255 255 / 0.05); --fill2: rgb(255 255 255 / 0.09); --card: #2b2b2e; --panel2: #2b2b2e; --paper: #1b1b1c;
+  --accent: #f2f2f2; --accent-d: #fff; --accent-soft: rgb(255 255 255 / 0.08); --link: #6e8af0;
+  --c-black: #f2f2f2; --c-grey: #8c959f; --c-violet: #c065dc; --c-blue: #6e8af0; --c-green: #26a47c; --c-red: #ec5252;
+  --note-yellow: #6b6343; --note-orange: #6b5145; --note-green: #47604f; --note-blue: #4c5478; --note-violet: #645069; --note-red: #6b5150; --note-grey: #5a5d60; }
+html[data-skin="midnight"] button.accent, html[data-skin="midnight"] button.primary { color: #141414; }
+html[data-skin="midnight"] button:hover { background: rgb(255 255 255 / 0.12); }
+html[data-skin="midnight"] input, html[data-skin="midnight"] textarea, html[data-skin="midnight"] select { box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.12); }
+html[data-skin="midnight"] .row:hover { background: rgb(255 255 255 / 0.04); }
+html[data-skin="midnight"] .note { color: #f4f1ea; }
+
+::selection { background: rgb(59 130 246 / 0.22); }
+::-webkit-scrollbar { width: 9px; height: 9px; } ::-webkit-scrollbar-thumb { background: rgb(29 29 29 / 0.14); border-radius: 99px; border: 2px solid transparent; background-clip: padding-box; } ::-webkit-scrollbar-corner { background: transparent; }
+html[data-skin="midnight"] ::-webkit-scrollbar-thumb { background: rgb(255 255 255 / 0.14); background-clip: padding-box; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 1ms !important; animation-duration: 1ms !important; } }
